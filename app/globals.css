@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --cream: #FAF9F6;
+    --gold: #B8963E;
+    --obsidian: #0D0D0D;
+    --warm-gray: #6B6968;
+    --border: #E6E4DF;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-obsidian font-sans;
+  }
+
+  ::selection {
+    background-color: #B8963E22;
+    color: var(--obsidian);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply max-w-site mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .article-body {
+    @apply font-sans text-[1.0625rem] leading-[1.8] text-obsidian/90;
+  }
+
+  .article-body h2 {
+    @apply font-display text-display-sm mt-10 mb-4 text-obsidian;
+  }
+
+  .article-body h3 {
+    @apply font-display text-2xl mt-8 mb-3 text-obsidian;
+  }
+
+  .article-body p {
+    @apply mb-5;
+  }
+
+  .article-body strong {
+    @apply font-semibold text-obsidian;
+  }
+
+  .article-body em {
+    @apply italic text-warm-gray;
+  }
+
+  .article-body ul, .article-body ol {
+    @apply mb-5 pl-6 space-y-1;
+  }
+
+  .article-body li {
+    @apply text-obsidian/85;
+  }
+
+  .article-body blockquote {
+    @apply border-l-2 border-gold pl-5 my-8 font-display text-xl italic text-warm-gray;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 bg-obsidian text-cream text-sm font-medium tracking-wide hover:bg-obsidian/85 transition-colors duration-200;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center px-6 py-3 border border-obsidian text-obsidian text-sm font-medium tracking-wide hover:bg-obsidian hover:text-cream transition-colors duration-200;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center px-6 py-3 bg-gold text-white text-sm font-medium tracking-wide hover:bg-gold-dark transition-colors duration-200;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 border border-border-warm bg-white text-obsidian text-sm placeholder:text-warm-gray-light focus:outline-none focus:border-obsidian transition-colors duration-200;
+  }
+
+  .category-pill {
+    @apply inline-block text-[0.7rem] font-sans font-medium tracking-[0.12em] uppercase text-gold;
+  }
+
+  .product-card-hover {
+    @apply transition-all duration-300 ease-luxury hover:shadow-md;
+  }
+
+  .divider-gold {
+    @apply h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent;
+  }
+
+  .marquee {
+    @apply flex overflow-hidden whitespace-nowrap;
+  }
+
+  .marquee-content {
+    @apply flex animate-marquee;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .font-editorial {
+    font-variant-ligatures: common-ligatures;
+    font-feature-settings: "liga" 1, "kern" 1;
+  }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out forwards;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out forwards;
+}

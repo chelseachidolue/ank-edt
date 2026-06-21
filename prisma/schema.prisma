@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         String   @default("MEMBER") // MEMBER | EDITOR | ADMIN
+  avatarUrl    String?
+  bio          String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wishlistItems     WishlistItem[]
+  savedArticles     SavedArticle[]
+  newsletter        NewsletterSubscription?
+  authoredArticles  Article[]       @relation("ArticleAuthor")
+  curatedCollections Collection[]   @relation("CollectionCurator")
+  affiliateClicks   AffiliateClick[]
+}
+
+model Article {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  excerpt       String
+  content       String
+  coverImage    String
+  coverAlt      String   @default("")
+  category      String   // STYLE | BEAUTY | LIFESTYLE | CULTURE | SHOPPING
+  tags          String   @default("[]") // JSON array
+  status        String   @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  isMembersOnly Boolean  @default(false)
+  readTime      Int      @default(5) // minutes
+  publishedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  authorId      String
+  author        User     @relation("ArticleAuthor", fields: [authorId], references: [id])
+  savedBy       SavedArticle[]
+  products      ArticleProduct[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  brand         String
+  price         Float
+  originalPrice Float?
+  currency      String   @default("GBP")
+  image         String
+  imageAlt      String   @default("")
+  affiliateUrl  String
+  retailer      String   @default("")
+  category      String   // CLOTHING | SHOES | BAGS | JEWELLERY | BEAUTY | FRAGRANCE | HOMEWARES | ACCESSORIES
+  tags          String   @default("[]")
+  inStock       Boolean  @default(true)
+  isNew         Boolean  @default(false)
+  isSale        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  wishlistItems WishlistItem[]
+  collections   CollectionProduct[]
+  articles      ArticleProduct[]
+  clicks        AffiliateClick[]
+}
+
+model Collection {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String
+  coverImage  String
+  category    String
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  curatorId   String
+  curator     User     @relation("CollectionCurator", fields: [curatorId], references: [id])
+  products    CollectionProduct[]
+}
+
+model CollectionProduct {
+  id           String @id @default(cuid())
+  collectionId String
+  productId    String
+  order        Int    @default(0)
+
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, productId])
+}
+
+model ArticleProduct {
+  id        String @id @default(cuid())
+  articleId String
+  productId String
+
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, productId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+model SavedArticle {
+  id        String   @id @default(cuid())
+  userId    String
+  articleId String
+  createdAt DateTime @default(now())
+
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, articleId])
+}
+
+model NewsletterSubscription {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  email        String   @unique
+  preferences  String   @default("[]") // JSON array of category strings
+  isActive     Boolean  @default(true)
+  subscribedAt DateTime @default(now())
+
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AffiliateClick {
+  id        String   @id @default(cuid())
+  productId String
+  userId    String?
+  source    String?  // article slug or collection slug or "wishlist"
+  clickedAt DateTime @default(now())
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
